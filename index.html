@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
+
+<!-- iOS standalone mode -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tax Days">
+
+<!-- Theme colour for browser chrome -->
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000"  media="(prefers-color-scheme: dark)">
+
+<link rel="manifest" href="manifest.json">
+<title>Tax Days</title>
+
+<!-- Generate and inject apple-touch-icon before page renders -->
+<script>
+(function(){
+  try {
+    var c = document.createElement('canvas');
+    c.width = c.height = 512;
+    var x = c.getContext('2d');
+    x.fillStyle = '#0A3D62';
+    if (x.roundRect) { x.beginPath(); x.roundRect(0,0,512,512,112); x.fill(); }
+    else { x.fillRect(0,0,512,512); }
+    x.strokeStyle = '#74B9FF'; x.lineWidth = 18; x.beginPath();
+    x.arc(256,218,128,0,Math.PI*2); x.stroke();
+    x.lineWidth = 13; x.globalAlpha = 0.85; x.beginPath();
+    x.ellipse(256,218,54,128,0,0,Math.PI*2); x.stroke();
+    x.lineWidth = 11; x.globalAlpha = 0.6;
+    x.beginPath(); x.moveTo(130,182); x.quadraticCurveTo(256,148,382,182); x.stroke();
+    x.beginPath(); x.moveTo(124,256); x.quadraticCurveTo(256,222,388,256); x.stroke();
+    x.globalAlpha = 0.92; x.fillStyle = '#FFFFFF';
+    x.font = '700 54px -apple-system,Helvetica,Arial,sans-serif';
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('TAX DAYS', 256, 416);
+    var lnk = document.createElement('link');
+    lnk.rel = 'apple-touch-icon'; lnk.href = c.toDataURL('image/png');
+    document.head.appendChild(lnk);
+  } catch(e){}
+})();
+</script>
+
+<style>
+/* ── Colour tokens ─────────────────────────────────────────── */
+:root {
+  color-scheme: light dark;
+  --bg:       #F2F2F7;
+  --card:     #FFFFFF;
+  --text:     #000000;
+  --text2:    #6C6C70;
+  --text3:    #AEAEB2;
+  --sep:      rgba(60,60,67,0.29);
+  --sep2:     rgba(60,60,67,0.18);
+  --grn:      #34C759;
+  --grn-bg:   rgba(52,199,89,0.12);
+  --grn-t:    #248A3D;
+  --red:      #FF3B30;
+  --red-bg:   rgba(255,59,48,0.10);
+  --red-t:    #C0392B;
+  --org:      #FF9500;
+  --org-bg:   rgba(255,149,0,0.10);
+  --org-t:    #C85000;
+  --blu:      #007AFF;
+  --blu-bg:   rgba(0,122,255,0.10);
+  --blu-t:    #0055CC;
+  --r:        12px;
+  --r-sm:     8px;
+  --safe-top: env(safe-area-inset-top,  20px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg:    #000000; --card:  #1C1C1E;
+    --text:  #FFFFFF; --text2: #8E8E93; --text3: #48484A;
+    --sep:   rgba(84,84,88,0.60); --sep2: rgba(84,84,88,0.36);
+    --grn:   #30D158; --grn-bg: rgba(48,209,88,0.15); --grn-t: #30D158;
+    --red:   #FF453A; --red-bg: rgba(255,69,58,0.15);  --red-t: #FF6B63;
+    --org:   #FF9F0A; --org-bg: rgba(255,159,10,0.15); --org-t: #FFB340;
+    --blu:   #0A84FF; --blu-bg: rgba(10,132,255,0.15); --blu-t: #409CFF;
+  }
+}
+
+/* ── Reset & base ──────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box; margin: 0; padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+html { height: 100%; -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100dvh;
+  background: var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+input, button, select, textarea { font-family: inherit; }
+/* Prevent iOS input zoom — inputs must be ≥ 16px */
+input { font-size: 16px; }
+
+/* ── Layout ────────────────────────────────────────────────── */
+#app { max-width: 430px; margin: 0 auto; padding-bottom: calc(1.5rem + var(--safe-bot)); }
+.v   { display: none; }
+.v.on { display: block; }
+
+/* ── Header ────────────────────────────────────────────────── */
+.hd {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(var(--safe-top) + 8px) 1rem 12px;
+  gap: 8px;
+  background: var(--bg);
+  position: sticky; top: 0; z-index: 100;
+}
+.hd-l { flex: 1; }
+.hd h1 { font-size: 22px; font-weight: 700; letter-spacing: -0.4px; }
+.hd-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.hd-r { display: flex; gap: 8px; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: none;
+  background: var(--card); color: var(--text2); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; box-shadow: 0 0 0 0.5px var(--sep);
+  transition: opacity 0.15s;
+}
+.icon-btn:active { opacity: 0.55; }
+.icon-btn.add { font-size: 23px; color: var(--text); }
+.back-btn {
+  font-size: 15px; color: var(--blu); cursor: pointer;
+  border: none; background: none; padding: 4px 0; min-width: 60px; text-align: left;
+}
+.back-btn:active { opacity: 0.6; }
+.hd-title { font-size: 17px; font-weight: 600; letter-spacing: -0.2px; }
+
+/* ── Country cards ─────────────────────────────────────────── */
+.cards { padding: 0 1rem 0.5rem; }
+.card {
+  background: var(--card); border-radius: var(--r);
+  padding: 14px 16px 12px; margin-bottom: 10px;
+  box-shadow: 0 0 0 0.5px var(--sep2);
+}
+.card-r1 { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.fn { display: flex; align-items: flex-start; gap: 10px; flex: 1; min-width: 0; }
+.flag { font-size: 28px; line-height: 1.1; flex-shrink: 0; }
+.nm { font-size: 15px; font-weight: 600; letter-spacing: -0.2px; }
+.dcnt { font-size: 13px; color: var(--text2); margin-top: 2px; }
+.ca { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; flex-shrink: 0; }
+.del-btn {
+  font-size: 16px; cursor: pointer; border: none; background: none;
+  color: var(--text3); padding: 4px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.del-btn:active { color: var(--red); }
+
+/* Toggle pill */
+.tog {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 6px 13px; border-radius: 100px;
+  font-size: 12px; font-weight: 600; cursor: pointer; border: none;
+  user-select: none; white-space: nowrap; transition: opacity 0.15s;
+}
+.tog.on  { background: var(--grn-bg); color: var(--grn-t); }
+.tog.off { background: var(--card); color: var(--text2); box-shadow: 0 0 0 0.5px var(--sep); }
+.tog:active { opacity: 0.6; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+
+/* Progress bar */
+.pt { height: 4px; border-radius: 100px; background: var(--sep2); margin: 10px 0 7px; overflow: hidden; }
+.pf { height: 100%; border-radius: 100px; transition: width 0.3s ease; }
+.p-safe { background: var(--grn); }
+.p-warn { background: var(--org); }
+.p-dng  { background: var(--red); }
+
+/* Card metadata row */
+.cmeta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text2); gap: 8px; }
+.t-warn { color: var(--org-t); }
+.t-dng  { color: var(--red-t); font-weight: 600; }
+
+/* Arrived note */
+.arr-note { font-size: 11px; color: var(--grn-t); margin: 3px 0 2px; }
+
+/* Latest departure line */
+.dep-line { font-size: 12px; color: var(--text2); margin-top: 4px; }
+
+/* Visa section */
+.visa-row {
+  border-top: 0.5px solid var(--sep2); margin-top: 10px;
+  padding-top: 9px; display: flex; align-items: center; gap: 6px;
+}
+.visa-add { font-size: 12px; color: var(--blu); border: none; background: none; cursor: pointer; padding: 0; }
+.visa-add:active { opacity: 0.6; }
+.vi-label { font-size: 12px; color: var(--text2); white-space: nowrap; }
+.vi-date  { font-size: 12px; font-weight: 600; }
+.vi-ok   { color: var(--text2); }
+.vi-soon { color: var(--org-t); }
+.vi-exp  { color: var(--red-t); }
+.vi-edit-btn {
+  margin-left: auto; cursor: pointer; border: none; background: none;
+  color: var(--text3); padding: 4px; line-height: 1;
+  display: flex; align-items: center;
+}
+.vi-edit-btn:active { color: var(--blu); }
+.visa-edit-row {
+  border-top: 0.5px solid var(--sep2); margin-top: 10px; padding-top: 9px;
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+}
+.vi-inp {
+  flex: 1; min-width: 130px; padding: 8px 10px;
+  border: 0.5px solid var(--sep); border-radius: var(--r-sm);
+  background: var(--bg); color: var(--text); outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+.vi-inp:focus { border-color: var(--blu); }
+.vi-save {
+  padding: 7px 16px; border-radius: 100px; border: none;
+  background: var(--blu-bg); color: var(--blu-t);
+  cursor: pointer; font-weight: 600; white-space: nowrap; font-size: 13px;
+}
+.vi-cancel {
+  padding: 7px 16px; border-radius: 100px; border: none;
+  background: var(--card); color: var(--text2);
+  cursor: pointer; white-space: nowrap; font-size: 13px;
+  box-shadow: 0 0 0 0.5px var(--sep);
+}
+.vi-save:active, .vi-cancel:active { opacity: 0.6; }
+
+/* ── Empty state ───────────────────────────────────────────── */
+.empty { text-align: center; padding: 4rem 1rem 2rem; }
+.ei { font-size: 52px; margin-bottom: 14px; }
+.et { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.es { font-size: 14px; color: var(--text2); line-height: 1.5; }
+
+/* Disclaimer */
+.disc {
+  font-size: 11px; color: var(--text3); text-align: center;
+  padding: 10px 1.5rem 0; line-height: 1.6;
+}
+
+/* ── Big day counter ───────────────────────────────────────── */
+.day-num { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.1; }
+.day-max { font-size: 13px; color: var(--text2); font-weight: 400; }
+
+/* ── Inline date picker (forgetfulness fix) ────────────────── */
+.date-pick-wrap { padding: 6px 0 2px; }
+.date-pick-label { font-size: 12px; color: var(--text2); margin-bottom: 6px; display: block; }
+.date-pick-row { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.date-pick-inp { flex: 1; min-width: 120px; padding: 7px 10px; border: 0.5px solid var(--sep); border-radius: var(--r-sm); background: var(--bg); color: var(--text); outline: none; -webkit-appearance: none; appearance: none; }
+.date-pick-inp:focus { border-color: var(--blu); }
+
+/* ── Add country view ──────────────────────────────────────── */
+.sw { padding: 8px 1rem; }
+.sinp {
+  width: 100%; padding: 10px 14px;
+  border: none; border-radius: var(--r);
+  background: var(--card); color: var(--text); outline: none;
+  box-shadow: 0 0 0 0.5px var(--sep2);
+}
+.sinp:focus { box-shadow: 0 0 0 2px var(--blu); }
+.crow {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 1rem; border-bottom: 0.5px solid var(--sep2);
+  cursor: pointer;
+}
+.crow:last-child { border-bottom: none; }
+.crow:active { background: var(--bg); }
+.crow.ia { opacity: 0.4; pointer-events: none; }
+.cf { font-size: 24px; flex-shrink: 0; }
+.cn { font-size: 15px; flex: 1; }
+.ci { font-size: 12px; color: var(--text2); text-align: right; line-height: 1.6; }
+.ck { color: var(--grn-t); display: flex; align-items: center; }
+.no-results { padding: 2.5rem 1rem; text-align: center; font-size: 15px; color: var(--text2); }
+
+/* ── Settings view ─────────────────────────────────────────── */
+.sett-body { padding: 0 1rem 1rem; }
+.sett-sec-hd {
+  font-size: 12px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.07em; color: var(--text2); padding: 18px 0 8px;
+}
+.notif-card {
+  background: var(--card); border-radius: var(--r);
+  overflow: hidden; box-shadow: 0 0 0 0.5px var(--sep2);
+}
+.notif-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px; border-bottom: 0.5px solid var(--sep2);
+}
+.notif-row:last-child { border-bottom: none; }
+.notif-lbl { flex: 1; font-size: 14px; }
+.notog {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 11px; border-radius: 100px;
+  font-size: 12px; font-weight: 600; cursor: pointer; border: none;
+  user-select: none; flex-shrink: 0; white-space: nowrap;
+}
+.notog.on  { background: var(--grn-bg); color: var(--grn-t); }
+.notog.off { background: var(--bg); color: var(--text2); box-shadow: 0 0 0 0.5px var(--sep); }
+.notog:active { opacity: 0.6; }
+.notif-del {
+  cursor: pointer; border: none; background: none;
+  color: var(--text3); padding: 4px; line-height: 1;
+  display: flex; align-items: center;
+}
+.notif-del:active { color: var(--red); }
+.add-notif-btn {
+  font-size: 14px; color: var(--blu); border: none; background: none;
+  cursor: pointer; padding: 4px 0; display: block; margin-top: 14px;
+}
+.add-notif-btn:active { opacity: 0.6; }
+.add-form-card {
+  background: var(--card); border-radius: var(--r);
+  padding: 14px; margin-top: 12px; box-shadow: 0 0 0 0.5px var(--sep2);
+}
+.form-type-row { display: flex; gap: 8px; margin-bottom: 14px; }
+.type-btn {
+  padding: 7px 16px; border-radius: 100px; border: none;
+  background: var(--bg); color: var(--text2);
+  font-size: 14px; cursor: pointer; box-shadow: 0 0 0 0.5px var(--sep);
+}
+.type-btn.tbon { background: var(--blu-bg); color: var(--blu-t); font-weight: 600; box-shadow: none; }
+.type-btn:active { opacity: 0.6; }
+.form-val-row {
+  display: flex; align-items: center; gap: 8px; font-size: 14px;
+  margin-bottom: 14px; flex-wrap: wrap;
+}
+.val-inp {
+  width: 72px; padding: 7px 10px; font-size: 16px;
+  border: 0.5px solid var(--sep); border-radius: var(--r-sm);
+  background: var(--bg); color: var(--text); outline: none;
+  text-align: center; -webkit-appearance: none; appearance: none;
+}
+.val-inp:focus { border-color: var(--blu); }
+.form-btn-row { display: flex; gap: 8px; }
+.sett-note-txt {
+  font-size: 12px; color: var(--text2); padding: 14px 0 0; line-height: 1.6;
+}
+
+/* ── Card bottom row: trips + calendar ─────────────────────── */
+.hist-btn-row {
+  border-top: 0.5px solid var(--sep2); margin-top: 10px; padding-top: 9px;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.hist-btn {
+  font-size: 12px; color: var(--blu); border: none; background: none;
+  cursor: pointer; padding: 0; text-align: left;
+}
+.hist-btn:active { opacity: 0.6; }
+.cal-btn {
+  font-size: 12px; color: var(--text2); border: none; background: none;
+  cursor: pointer; padding: 0; white-space: nowrap; flex-shrink: 0;
+}
+.cal-btn:active { opacity: 0.5; }
+
+/* ── Trip history view ─────────────────────────────────────── */
+.trips-body { padding: 0 1rem 1rem; }
+.trip-list {
+  background: var(--card); border-radius: var(--r);
+  overflow: hidden; box-shadow: 0 0 0 0.5px var(--sep2);
+}
+.trip-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border-bottom: 0.5px solid var(--sep2);
+}
+.trip-row:last-child { border-bottom: none; }
+.trip-dates { flex: 1; font-size: 14px; line-height: 1.5; }
+.trip-ongoing {
+  color: var(--grn-t); font-size: 11px; font-weight: 600; margin-left: 5px;
+}
+.trip-del {
+  cursor: pointer; border: none; background: none;
+  color: var(--text3); padding: 4px; display: flex; align-items: center;
+  flex-shrink: 0;
+}
+.trip-del:active { color: var(--red); }
+.add-trip-card {
+  background: var(--card); border-radius: var(--r);
+  padding: 14px; margin-top: 4px; box-shadow: 0 0 0 0.5px var(--sep2);
+}
+.date-pair { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.date-field { flex: 1; min-width: 120px; }
+.date-label { font-size: 12px; color: var(--text2); margin-bottom: 5px; }
+.trip-form-err { font-size: 12px; color: var(--red-t); margin-bottom: 10px; }
+.trips-empty {
+  font-size: 14px; color: var(--text2); padding: 4px 0 12px; line-height: 1.6;
+}
+
+/* ── Year-tabbed history view ──────────────────────────────── */
+.year-tabs {
+  display: flex; gap: 8px; padding: 4px 1rem 12px;
+  overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.year-tabs::-webkit-scrollbar { display: none; }
+.year-tab {
+  padding: 6px 18px; border-radius: 100px; font-size: 14px; font-weight: 500;
+  cursor: pointer; border: none; white-space: nowrap;
+  background: var(--card); color: var(--text2); box-shadow: 0 0 0 0.5px var(--sep2);
+}
+.year-tab.active { background: var(--blu); color: white; box-shadow: none; }
+.year-tab:active { opacity: 0.7; }
+.hist-body { padding: 0 1rem 1rem; }
+.hist-country-card {
+  background: var(--card); border-radius: var(--r);
+  margin-bottom: 12px; overflow: hidden; box-shadow: 0 0 0 0.5px var(--sep2);
+}
+.hist-country-hd {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border-bottom: 0.5px solid var(--sep2); cursor: pointer;
+}
+.hist-country-hd:active { background: var(--bg); }
+.hist-cname { flex: 1; font-size: 15px; font-weight: 600; }
+.hist-year-badge { font-size: 16px; font-weight: 700; padding: 3px 12px; border-radius: 100px; }
+.hist-trip-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; border-bottom: 0.5px solid var(--sep2);
+}
+.hist-trip-row:last-child { border-bottom: none; }
+.hist-trip-dates { font-size: 14px; color: var(--text); }
+.hist-trip-days { font-size: 14px; font-weight: 600; color: var(--text2); min-width: 36px; text-align: right; }
+.hist-empty { padding: 3rem 1rem; text-align: center; font-size: 15px; color: var(--text2); line-height: 1.6; }
+</style>
+</head>
+
+<body>
+<div id="app">
+
+  <!-- ── Main list view ───────────────────────────────────── -->
+  <div id="vList" class="v on">
+    <div class="hd">
+      <div class="hd-l">
+        <h1>Tax Days</h1>
+        <div class="hd-sub" id="hdSub">Track your country presence</div>
+      </div>
+      <div class="hd-r">
+        <button class="icon-btn" id="histBtn" aria-label="Trip history" title="Trip history">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </button>
+        <button class="icon-btn" id="settBtn" aria-label="Settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button class="icon-btn add" id="addBtn" aria-label="Add country">+</button>
+      </div>
+    </div>
+    <div class="cards" id="cardsEl"></div>
+    <div class="empty" id="emptyEl">
+      <div class="ei">🌍</div>
+      <div class="et">No countries yet</div>
+      <div class="es">Tap + to add a country<br>and start tracking days</div>
+    </div>
+    <div class="disc">Day limits reflect standard tax residency thresholds and are estimates only.<br>Always verify with a qualified tax professional.</div>
+  </div>
+
+  <!-- ── Add country view ─────────────────────────────────── -->
+  <div id="vAdd" class="v">
+    <div class="hd">
+      <button class="back-btn" id="addBackBtn">← Back</button>
+      <span class="hd-title">Add Country</span>
+      <div style="min-width:60px"></div>
+    </div>
+    <div class="sw">
+      <input class="sinp" id="searchInp" placeholder="Search countries…"
+        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+    </div>
+    <div id="crEl"></div>
+  </div>
+
+  <!-- ── Settings view ────────────────────────────────────── -->
+  <div id="vSettings" class="v">
+    <div class="hd">
+      <button class="back-btn" id="settBackBtn">← Back</button>
+      <span class="hd-title">Settings</span>
+      <div style="min-width:60px"></div>
+    </div>
+    <div class="sett-body" id="settBodyEl"></div>
+  </div>
+
+  <!-- ── Trip history view (per-country) ─────────────────────── -->
+  <div id="vTrips" class="v">
+    <div class="hd">
+      <button class="back-btn" id="tripsBackBtn">← Back</button>
+      <span class="hd-title" id="tripsTitle">Trip History</span>
+      <div style="min-width:60px"></div>
+    </div>
+    <div class="trips-body" id="tripsBodyEl"></div>
+  </div>
+
+  <!-- ── Global history view (year tabs) ──────────────────────── -->
+  <div id="vHistory" class="v">
+    <div class="hd">
+      <button class="back-btn" id="histBackBtn">← Back</button>
+      <span class="hd-title">Trip History</span>
+      <div style="min-width:60px"></div>
+    </div>
+    <div id="yearTabsEl" class="year-tabs"></div>
+    <div class="hist-body" id="histBodyEl"></div>
+  </div>
+
+</div><!-- #app -->
+
+<script>
+'use strict';
+
+// ── Inline SVG icons (no external dependencies) ────────────
+const ICO = {
+  x:    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  edit: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  chk:  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+};
+
+// ── Constants ───────────────────────────────────────────────
+const MS = 86400000;
+const MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// Country database: [code, name, flag, maxDays, [taxYearStartMonth, taxYearStartDay]]
+const C = [
+  {c:'AU',n:'Australia',      f:'🇦🇺',m:183,y:[7,1]},
+  {c:'AT',n:'Austria',        f:'🇦🇹',m:183,y:[1,1]},
+  {c:'BE',n:'Belgium',        f:'🇧🇪',m:183,y:[1,1]},
+  {c:'BR',n:'Brazil',         f:'🇧🇷',m:183,y:[1,1]},
+  {c:'CA',n:'Canada',         f:'🇨🇦',m:183,y:[1,1]},
+  {c:'CL',n:'Chile',          f:'🇨🇱',m:183,y:[1,1]},
+  {c:'CN',n:'China',          f:'🇨🇳',m:183,y:[1,1]},
+  {c:'CO',n:'Colombia',       f:'🇨🇴',m:183,y:[1,1]},
+  {c:'HR',n:'Croatia',        f:'🇭🇷',m:183,y:[1,1]},
+  {c:'CY',n:'Cyprus',         f:'🇨🇾',m:183,y:[1,1]},
+  {c:'CZ',n:'Czechia',        f:'🇨🇿',m:183,y:[1,1]},
+  {c:'DK',n:'Denmark',        f:'🇩🇰',m:183,y:[1,1]},
+  {c:'EE',n:'Estonia',        f:'🇪🇪',m:183,y:[1,1]},
+  {c:'FI',n:'Finland',        f:'🇫🇮',m:183,y:[1,1]},
+  {c:'FR',n:'France',         f:'🇫🇷',m:183,y:[1,1]},
+  {c:'DE',n:'Germany',        f:'🇩🇪',m:183,y:[1,1]},
+  {c:'GR',n:'Greece',         f:'🇬🇷',m:183,y:[1,1]},
+  {c:'HK',n:'Hong Kong',      f:'🇭🇰',m:183,y:[4,1]},
+  {c:'HU',n:'Hungary',        f:'🇭🇺',m:183,y:[1,1]},
+  {c:'IN',n:'India',          f:'🇮🇳',m:182,y:[4,1]},
+  {c:'ID',n:'Indonesia',      f:'🇮🇩',m:183,y:[1,1]},
+  {c:'IE',n:'Ireland',        f:'🇮🇪',m:183,y:[1,1]},
+  {c:'IL',n:'Israel',         f:'🇮🇱',m:183,y:[1,1]},
+  {c:'IT',n:'Italy',          f:'🇮🇹',m:183,y:[1,1]},
+  {c:'JP',n:'Japan',          f:'🇯🇵',m:183,y:[1,1]},
+  {c:'KE',n:'Kenya',          f:'🇰🇪',m:183,y:[7,1]},
+  {c:'LV',n:'Latvia',         f:'🇱🇻',m:183,y:[1,1]},
+  {c:'LT',n:'Lithuania',      f:'🇱🇹',m:183,y:[1,1]},
+  {c:'LU',n:'Luxembourg',     f:'🇱🇺',m:183,y:[1,1]},
+  {c:'MY',n:'Malaysia',       f:'🇲🇾',m:182,y:[1,1]},
+  {c:'MT',n:'Malta',          f:'🇲🇹',m:183,y:[1,1]},
+  {c:'MX',n:'Mexico',         f:'🇲🇽',m:183,y:[1,1]},
+  {c:'MA',n:'Morocco',        f:'🇲🇦',m:183,y:[1,1]},
+  {c:'NL',n:'Netherlands',    f:'🇳🇱',m:183,y:[1,1]},
+  {c:'NZ',n:'New Zealand',    f:'🇳🇿',m:183,y:[4,1]},
+  {c:'NG',n:'Nigeria',        f:'🇳🇬',m:183,y:[1,1]},
+  {c:'NO',n:'Norway',         f:'🇳🇴',m:183,y:[1,1]},
+  {c:'PA',n:'Panama',         f:'🇵🇦',m:183,y:[1,1]},
+  {c:'PL',n:'Poland',         f:'🇵🇱',m:183,y:[1,1]},
+  {c:'PT',n:'Portugal',       f:'🇵🇹',m:183,y:[1,1]},
+  {c:'RO',n:'Romania',        f:'🇷🇴',m:183,y:[1,1]},
+  {c:'SG',n:'Singapore',      f:'🇸🇬',m:183,y:[1,1]},
+  {c:'SK',n:'Slovakia',       f:'🇸🇰',m:183,y:[1,1]},
+  {c:'SI',n:'Slovenia',       f:'🇸🇮',m:183,y:[1,1]},
+  {c:'ZA',n:'South Africa',   f:'🇿🇦',m:91, y:[3,1]},
+  {c:'KR',n:'South Korea',    f:'🇰🇷',m:183,y:[1,1]},
+  {c:'ES',n:'Spain',          f:'🇪🇸',m:183,y:[1,1]},
+  {c:'SE',n:'Sweden',         f:'🇸🇪',m:183,y:[1,1]},
+  {c:'CH',n:'Switzerland',    f:'🇨🇭',m:90, y:[1,1]},
+  {c:'TW',n:'Taiwan',         f:'🇹🇼',m:183,y:[1,1]},
+  {c:'TH',n:'Thailand',       f:'🇹🇭',m:180,y:[1,1]},
+  {c:'TR',n:'Turkey',         f:'🇹🇷',m:183,y:[1,1]},
+  {c:'AE',n:'UAE',            f:'🇦🇪',m:183,y:[1,1]},
+  {c:'GB',n:'United Kingdom', f:'🇬🇧',m:183,y:[4,6]},
+  {c:'US',n:'United States',  f:'🇺🇸',m:183,y:[1,1]},
+  {c:'UY',n:'Uruguay',        f:'🇺🇾',m:183,y:[1,1]},
+  {c:'VN',n:'Vietnam',        f:'🇻🇳',m:183,y:[1,1]},
+];
+
+// ── Default notification settings ──────────────────────────
+const DEFAULT_SETTINGS = {
+  notifications: [
+    {id:'d75',type:'days',value:75, enabled:true, builtin:true},
+    {id:'d90',type:'days',value:90, enabled:true, builtin:true},
+    {id:'d95',type:'days',value:95, enabled:true, builtin:true},
+    {id:'v60',type:'visa',value:60, enabled:true, builtin:true},
+    {id:'v30',type:'visa',value:30, enabled:true, builtin:true},
+    {id:'v14',type:'visa',value:14, enabled:true, builtin:true},
+    {id:'v7', type:'visa',value:7,  enabled:true, builtin:true},
+  ]
+};
+
+// ── Utility functions ────────────────────────────────────────
+function uid() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+
+// Local-midnight Date from any date input
+function mn(d) { const x = new Date(d); x.setHours(0,0,0,0); return x; }
+
+// Today at local midnight
+function td() { return mn(new Date()); }
+
+// Short month + day: "Jun 6"
+function fmtDate(d) { return MO[d.getMonth()] + ' ' + d.getDate(); }
+
+// Full date: "Jun 6, 2026"
+function fmtFull(d) { return fmtDate(d) + ', ' + d.getFullYear(); }
+
+// Add n days to a Date (DST-safe: uses local calendar arithmetic)
+function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+
+// Timezone-safe "YYYY-MM-DD" for today using local date parts
+// (toISOString() silently shifts to UTC; this stays local)
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear()
+    + '-' + String(d.getMonth() + 1).padStart(2, '0')
+    + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+// Canonical date key for Set-based dedup
+function dateKey(d) {
+  return d.getFullYear()
+    + '-' + String(d.getMonth() + 1).padStart(2, '0')
+    + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+// ── Tax year logic ───────────────────────────────────────────
+
+// First day of the current tax year for this country
+function taxYearStart(country) {
+  const [mo, dy] = country.y;
+  const t = td(), yr = t.getFullYear();
+  let s = new Date(yr, mo - 1, dy);
+  if (s > t) s = new Date(yr - 1, mo - 1, dy);
+  return s;
+}
+
+// First day of the NEXT tax year (= reset date)
+function resetDate(country) {
+  const s = taxYearStart(country), r = new Date(s);
+  r.setFullYear(r.getFullYear() + 1);
+  return r;
+}
+
+// Count unique calendar days spent in country during current tax year.
+// Uses a Set of date strings so toggling arrived/departed many times
+// on the same day never double-counts. Day advancement uses local
+// calendar arithmetic (new Date(y,m,d+1)) — DST-safe.
+function calcDays(entry, cd) {
+  const ys = taxYearStart(cd), ye = resetDate(cd), t = td();
+  const daySet = new Set();
+
+  for (const trip of entry.trips) {
+    const arr = mn(trip.a);
+    const dep = trip.d ? mn(trip.d) : t;
+
+    let cur = new Date(Math.max(arr.getTime(), ys.getTime()));
+    const endTs = Math.min(dep.getTime(), ye.getTime() - MS);
+
+    while (cur.getTime() <= endTs) {
+      daySet.add(dateKey(cur));
+      cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1);
+    }
+  }
+  return daySet.size;
+}
+
+function isHere(entry) {
+  return entry.trips.length > 0 && !entry.trips[entry.trips.length - 1].d;
+}
+
+// Latest date the user can depart without exceeding the threshold.
+// If currently here: today + daysRemaining (today already counted).
+// If not here: today + (daysRemaining - 1) (arriving today = day 1).
+// Capped at end of tax year regardless.
+function latestDep(entry, cd) {
+  const days = calcDays(entry, cd);
+  const rem = cd.m - days;
+  if (rem <= 0) return null;
+  const taxEnd = addDays(resetDate(cd), -1);
+  const ld = isHere(entry) ? addDays(td(), rem) : addDays(td(), rem - 1);
+  return ld > taxEnd ? taxEnd : ld;
+}
+
+// ── App state ────────────────────────────────────────────────
+let data     = [];
+let settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS));
+let editingVisa  = null;
+let showAddForm  = false;
+let addType      = 'days';
+let historyCountryId = null;
+let pickingDateId   = null;   // entry.id currently showing inline date picker
+let pickingDateMode = null;   // 'arrive' | 'depart'
+let selectedHistYear = null;  // currently selected year in global history view
+
+// ── localStorage persistence (synchronous, no async needed) ──
+function loadData() {
+  try {
+    const s = localStorage.getItem('taxdays-v4')
+           || localStorage.getItem('taxdays-v3');
+    if (s) data = JSON.parse(s);
+  } catch (e) { data = []; }
+}
+function saveData() {
+  try { localStorage.setItem('taxdays-v4', JSON.stringify(data)); } catch (e) {}
+}
+function loadSettings() {
+  try {
+    const s = localStorage.getItem('taxdays-sett-v1');
+    if (s) settings = JSON.parse(s);
+  } catch (e) { settings = JSON.parse(JSON.stringify(DEFAULT_SETTINGS)); }
+}
+function saveSettings() {
+  try { localStorage.setItem('taxdays-sett-v1', JSON.stringify(settings)); } catch (e) {}
+}
+
+// ── Country actions ──────────────────────────────────────────
+function addCountry(code) {
+  if (data.find(e => e.code === code)) return;
+  data.push({ id: uid(), code, trips: [], visaExpiry: null });
+  saveData(); render(); showList();
+}
+
+function delCountry(id) {
+  data = data.filter(e => e.id !== id);
+  if (editingVisa === id) editingVisa = null;
+  saveData(); render();
+}
+
+// Toggle now asks WHEN rather than silently using today — forgetfulness fix
+function togglePres(id) {
+  const e = data.find(x => x.id === id);
+  if (!e) return;
+  pickingDateId   = id;
+  pickingDateMode = isHere(e) ? 'depart' : 'arrive';
+  render();
+  setTimeout(() => {
+    const i = document.getElementById('pick-' + id);
+    if (i) i.focus();
+  }, 50);
+}
+
+function confirmDatePick(id) {
+  const inp = document.getElementById('pick-' + id);
+  if (!inp || !inp.value) return;
+  const ds = inp.value;
+  const e  = data.find(x => x.id === id);
+  if (!e) return;
+  if (pickingDateMode === 'depart') {
+    if (isHere(e)) e.trips[e.trips.length - 1].d = ds;
+  } else {
+    e.trips.push({ a: ds, d: null });
+    e.trips.sort((a, b) => a.a.localeCompare(b.a));
+  }
+  pickingDateId = null; pickingDateMode = null;
+  saveData(); render();
+}
+
+function cancelDatePick() {
+  pickingDateId = null; pickingDateMode = null;
+  render();
+}
+
+// ── Visa actions ─────────────────────────────────────────────
+function startEditVisa(id) {
+  editingVisa = id;
+  render();
+  setTimeout(() => { const i = document.getElementById('vi-' + id); if (i) i.focus(); }, 50);
+}
+
+function saveVisa(id) {
+  const inp = document.getElementById('vi-' + id);
+  const e   = data.find(x => x.id === id);
+  if (e) e.visaExpiry = (inp && inp.value) ? inp.value : null;
+  editingVisa = null;
+  saveData(); render();
+}
+
+function cancelVisa() { editingVisa = null; render(); }
+
+// ── Settings actions ─────────────────────────────────────────
+function toggleNotif(id) {
+  const n = settings.notifications.find(x => x.id === id);
+  if (n) n.enabled = !n.enabled;
+  saveSettings(); renderSettings();
+}
+
+function delNotif(id) {
+  settings.notifications = settings.notifications.filter(x => x.id !== id);
+  saveSettings(); renderSettings();
+}
+
+function toggleAddForm() { showAddForm = true; addType = 'days'; renderSettings(); }
+function cancelAddForm() { showAddForm = false; renderSettings(); }
+
+function setAddType(t) {
+  addType = t;
+  renderSettings();
+  setTimeout(() => { const i = document.getElementById('notifVal'); if (i) i.focus(); }, 50);
+}
+
+function submitAddNotif() {
+  const inp = document.getElementById('notifVal');
+  if (!inp) return;
+  const val = parseInt(inp.value, 10);
+  if (!val || val < 1) return;
+  if (addType === 'days' && val >= 100) return;
+  settings.notifications.push({ id: uid(), type: addType, value: val, enabled: true, builtin: false });
+  showAddForm = false;
+  saveSettings(); renderSettings();
+}
+
+// ── Render helpers ───────────────────────────────────────────
+
+function visaHTML(entry) {
+  const ve   = entry.visaExpiry || null;
+  const isEd = editingVisa === entry.id;
+  const sid  = 'vi-' + entry.id;
+  const saveH = "saveVisa('" + entry.id + "')";
+  const editH = "startEditVisa('" + entry.id + "')";
+
+  if (isEd) {
+    return '<div class="visa-edit-row">'
+      + '<input class="vi-inp" type="date" id="' + sid + '" value="' + (ve || '') + '" aria-label="Visa expiry date">'
+      + '<button class="vi-save" onclick="' + saveH + '">Save</button>'
+      + '<button class="vi-cancel" onclick="cancelVisa()">Cancel</button>'
+      + '</div>';
+  }
+
+  if (ve) {
+    const expDate  = mn(ve);
+    const dl       = Math.round((expDate.getTime() - td().getTime()) / MS);
+    let dc, label, suffix = '';
+    if      (dl < 0)   { dc = 'vi-exp';  label = 'Visa expired'; }
+    else if (dl === 0) { dc = 'vi-exp';  label = 'Visa expires today'; }
+    else if (dl <= 30) { dc = 'vi-soon'; label = 'Visa expires'; suffix = ' (' + dl + 'd)'; }
+    else               { dc = 'vi-ok';   label = 'Visa expires'; }
+
+    return '<div class="visa-row">'
+      + '<span class="vi-label">' + label + '</span>'
+      + (label.includes('today') ? '' : ' <span class="vi-date ' + dc + '">' + fmtFull(expDate) + suffix + '</span>')
+      + '<button class="vi-edit-btn" onclick="' + editH + '" aria-label="Edit visa date" title="Edit">' + ICO.edit + '</button>'
+      + '</div>';
+  }
+
+  return '<div class="visa-row"><button class="visa-add" onclick="' + editH + '">+ Add visa expiry date</button></div>';
+}
+
+function notifRowHTML(n) {
+  const label = n.type === 'days'
+    ? 'At ' + n.value + '% of days used'
+    : n.value + ' days before visa expiry';
+  const togH = "toggleNotif('" + n.id + "')";
+  const delH = "delNotif('" + n.id + "')";
+  return '<div class="notif-row">'
+    + '<button class="notog ' + (n.enabled ? 'on' : 'off') + '" onclick="' + togH + '">'
+    + (n.enabled ? '<span class="dot"></span> On' : 'Off') + '</button>'
+    + '<span class="notif-lbl">' + label + '</span>'
+    + (n.builtin ? '' : '<button class="notif-del" onclick="' + delH + '" aria-label="Remove notification" title="Remove">' + ICO.x + '</button>')
+    + '</div>';
+}
+
+function addFormHTML() {
+  const isDays = addType === 'days';
+  return '<div class="add-form-card">'
+    + '<div class="form-type-row">'
+    + '<button class="type-btn ' + (isDays ? 'tbon' : '') + '" onclick="setAddType(\'days\')">Days %</button>'
+    + '<button class="type-btn ' + (!isDays ? 'tbon' : '') + '" onclick="setAddType(\'visa\')">Visa days</button>'
+    + '</div>'
+    + '<div class="form-val-row"><span>Notify at</span>'
+    + '<input class="val-inp" type="number" id="notifVal" inputmode="numeric" min="1" max="'
+    + (isDays ? '99' : '365') + '" value="' + (isDays ? '80' : '45') + '">'
+    + '<span>' + (isDays ? '% of days used' : 'days before visa expiry') + '</span></div>'
+    + '<div class="form-btn-row">'
+    + '<button class="vi-save" onclick="submitAddNotif()">Add</button>'
+    + '<button class="vi-cancel" onclick="cancelAddForm()">Cancel</button>'
+    + '</div></div>';
+}
+
+// ── Main render ──────────────────────────────────────────────
+function render() {
+  const ce = document.getElementById('cardsEl');
+  const ee = document.getElementById('emptyEl');
+  const hs = document.getElementById('hdSub');
+
+  if (!data.length) {
+    ce.innerHTML = '';
+    ee.style.display = 'block';
+    hs.textContent = 'Track your country presence';
+    return;
+  }
+
+  ee.style.display = 'none';
+  hs.textContent = data.length + ' ' + (data.length === 1 ? 'country' : 'countries') + ' tracked';
+
+  ce.innerHTML = data.map(function(entry) {
+    const cd = C.find(x => x.c === entry.code);
+    if (!cd) return '';
+
+    const days = calcDays(entry, cd);
+    const pct  = Math.min((days / cd.m) * 100, 100);
+    const rem  = cd.m - days;
+    const rd   = resetDate(cd);
+    const hr   = isHere(entry);
+    const pc   = pct >= 85 ? 'p-dng' : pct >= 65 ? 'p-warn' : 'p-safe';
+    const rc   = rem < 0 ? 't-dng' : rem <= 30 ? 't-warn' : '';
+
+    // Day counter colour — dad's exact thresholds: green <150, amber 151-181, red ≥182
+    const dnc = days >= 182 ? 'var(--red-t)' : days >= 150 ? 'var(--org-t)' : 'var(--grn-t)';
+
+    const remStr = rem < 0
+      ? '<span class="t-dng">' + Math.abs(rem) + ' days over</span>'
+      : rem === 0
+        ? '<span class="t-dng">Limit reached</span>'
+        : '<span class="' + rc + '">' + rem + ' left</span>';
+
+    const togH = "togglePres('" + entry.id + "')";
+
+    // Toggle button or inline date picker (forgetfulness fix)
+    let togSection;
+    if (pickingDateId === entry.id) {
+      const label   = pickingDateMode === 'depart' ? 'When did you leave?' : 'When did you arrive?';
+      const confH   = "confirmDatePick('" + entry.id + "')";
+      togSection = '<div class="date-pick-wrap">'
+        + '<span class="date-pick-label">' + label + '</span>'
+        + '<div class="date-pick-row">'
+        + '<input type="date" class="date-pick-inp" id="pick-' + entry.id + '" value="' + todayStr() + '" max="' + todayStr() + '">'
+        + '<button class="vi-save" onclick="' + confH + '">Confirm</button>'
+        + '<button class="vi-cancel" onclick="cancelDatePick()">Cancel</button>'
+        + '</div></div>';
+    } else {
+      const togBtn = hr
+        ? '<button class="tog on"  onclick="' + togH + '"><span class="dot"></span> Here</button>'
+        : '<button class="tog off" onclick="' + togH + '">Mark arrived</button>';
+      togSection = togBtn;
+    }
+
+    let arrNote = '';
+    if (hr && entry.trips.length) {
+      const da = Math.round((td().getTime() - mn(entry.trips[entry.trips.length - 1].a).getTime()) / MS);
+      const dh = da + 1;
+      arrNote = '<div class="arr-note">' + (da === 0 ? 'Arrived today' : 'Here ' + dh + ' day' + (dh !== 1 ? 's' : '')) + '</div>';
+    }
+
+    const ld = latestDep(entry, cd);
+    let ldLine = '';
+    if (ld) {
+      const dtl = Math.round((ld.getTime() - td().getTime()) / MS);
+      const ldc = dtl <= 0 ? 't-dng' : dtl <= 14 ? 't-warn' : '';
+      const note = dtl === 0 ? ' (today)' : dtl < 0 ? ' (past)' : '';
+      ldLine = '<div class="dep-line"><span class="' + ldc + '">Latest depart by ' + fmtFull(ld) + note + '</span></div>';
+    }
+
+    const delH = "delCountry('" + entry.id + "')";
+
+    // Bottom row: trip history (left) + calendar export (right)
+    const tripCount  = entry.trips.length;
+    const histH      = "openCountryTrips('" + entry.id + "')";
+    const calH       = "syncToCalendar('" + entry.id + "')";
+
+    const tripsLabel = tripCount === 0
+      ? '+ Add past dates'
+      : tripCount + ' trip' + (tripCount !== 1 ? 's' : '') + ' recorded \u00b7 Edit';
+
+    const hasDep  = !!ld;
+    const hasVisa = !!entry.visaExpiry;
+    const calHint = hasDep && hasVisa ? 'Departure + visa'
+                  : hasDep            ? 'Departure deadline'
+                  : hasVisa           ? 'Visa expiry'
+                  : 'Tax year reset';
+    const calLabel = '\uD83D\uDCC5 ' + calHint;
+
+    const histLine = '<div class="hist-btn-row">'
+      + '<button class="hist-btn" onclick="' + histH + '">' + tripsLabel + '</button>'
+      + '<button class="cal-btn" onclick="' + calH + '" title="Export reminders to Calendar app">' + calLabel + '</button>'
+      + '</div>';
+
+    return '<div class="card">'
+      + '<div class="card-r1">'
+      + '<div class="fn"><span class="flag">' + cd.f + '</span>'
+      + '<div><div class="nm">' + cd.n + '</div>'
+      + '<div class="dcnt"><span class="day-num" style="color:' + dnc + '">' + days + '</span>'
+      + '<span class="day-max"> / ' + cd.m + '</span></div></div></div>'
+      + '<div class="ca">'
+      + '<button class="del-btn" onclick="' + delH + '" aria-label="Remove ' + cd.n + '" title="Remove">' + ICO.x + '</button>'
+      + togSection
+      + '</div></div>'
+      + arrNote
+      + '<div class="pt"><div class="pf ' + pc + '" style="width:' + pct.toFixed(1) + '%"></div></div>'
+      + '<div class="cmeta"><span>Resets ' + fmtDate(rd) + ', ' + rd.getFullYear() + '</span>' + remStr + '</div>'
+      + ldLine
+      + visaHTML(entry)
+      + histLine
+      + '</div>';
+  }).join('');
+}
+
+// ── Settings render ──────────────────────────────────────────
+function renderSettings() {
+  const bDays  = settings.notifications.filter(n => n.builtin && n.type === 'days');
+  const bVisa  = settings.notifications.filter(n => n.builtin && n.type === 'visa');
+  const custom = settings.notifications.filter(n => !n.builtin);
+
+  let html = '';
+
+  // Explanatory header
+  html += '<div class="sett-sec-hd">Calendar reminders</div>';
+  html += '<p style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:12px">'
+    + 'Tap <strong style="font-weight:600;color:var(--text)">📅</strong> on any country card to export that country\u2019s reminders as a Calendar file. iOS will prompt you to add them. '
+    + 'Exports include: departure deadline (14, 7 and 1-day alarms), visa expiry (alarms below), and tax year reset.'
+    + '</p>';
+
+  html += '<div class="sett-sec-hd">Visa expiry alarms</div>';
+  html += '<p style="font-size:12px;color:var(--text2);margin-bottom:8px">These control which advance alerts are included for the visa expiry event.</p>';
+  html += '<div class="notif-card">' + bVisa.map(notifRowHTML).join('') + '</div>';
+
+  html += '<div class="sett-sec-hd">Day usage thresholds</div>';
+  html += '<p style="font-size:12px;color:var(--text2);margin-bottom:8px">Saved for the future native app. Not included in the Calendar export.</p>';
+  html += '<div class="notif-card">' + bDays.map(notifRowHTML).join('') + '</div>';
+
+  if (custom.length) {
+    html += '<div class="sett-sec-hd">Custom</div>';
+    html += '<div class="notif-card">' + custom.map(notifRowHTML).join('') + '</div>';
+  }
+
+  html += showAddForm
+    ? addFormHTML()
+    : '<button class="add-notif-btn" onclick="toggleAddForm()">+ Add custom rule</button>';
+
+  document.getElementById('settBodyEl').innerHTML = html;
+}
+
+// ── Country search render ────────────────────────────────────
+function renderCR(q) {
+  const lq  = q.toLowerCase();
+  const fil = C.filter(c => c.n.toLowerCase().includes(lq) || c.c.toLowerCase().includes(lq));
+  const el  = document.getElementById('crEl');
+
+  if (!fil.length) {
+    el.innerHTML = '<div class="no-results">No results for "' + q + '"</div>';
+    return;
+  }
+
+  el.innerHTML = fil.map(function(c) {
+    const added = data.some(e => e.code === c.c);
+    const mo = c.y[0], dy = c.y[1];
+    const eMI = (mo - 2 + 12) % 12;
+    const yl  = dy === 1
+      ? (mo === 1 ? 'Jan \u2013 Dec' : MO[mo - 1] + ' \u2013 ' + MO[eMI])
+      : MO[mo - 1] + ' ' + dy + ' start';
+    const handler = added ? '' : "addCountry('" + c.c + "')";
+    const check   = added ? '<span class="ck">' + ICO.chk + '</span>' : '';
+
+    return '<div class="crow ' + (added ? 'ia' : '') + '" onclick="' + handler + '">'
+      + '<span class="cf">' + c.f + '</span>'
+      + '<span class="cn">' + c.n + '</span>'
+      + '<div class="ci">' + c.m + ' days<br>' + yl + '</div>'
+      + check + '</div>';
+  }).join('');
+}
+
+// ── Calendar / ICS export ────────────────────────────────────
+
+// Format a Date as YYYYMMDD for ICS (uses local date parts — no UTC shift)
+function formatICSDate(d) {
+  return d.getFullYear()
+    + String(d.getMonth() + 1).padStart(2, '0')
+    + String(d.getDate()).padStart(2, '0');
+}
+
+// Generate a complete ICS file string for one tracked country.
+// Produces up to three events:
+//   1. "Last safe day" — calculated latest departure date, with 14/7/1-day alarms
+//   2. "Visa expires"  — if a visa date is set; alarms driven by enabled visa settings
+//   3. "Tax year resets" — informational, no alarm
+// ICS requires CRLF line endings per RFC 5545.
+function generateICS(entry, cd) {
+  const lines = [];
+  const push = function() {
+    for (var i = 0; i < arguments.length; i++) lines.push(arguments[i]);
+  };
+
+  const now   = new Date();
+  const stamp = formatICSDate(now) + 'T'
+    + String(now.getUTCHours()).padStart(2, '0')
+    + String(now.getUTCMinutes()).padStart(2, '0')
+    + String(now.getUTCSeconds()).padStart(2, '0') + 'Z';
+  const name  = cd.n;
+
+  push(
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Tax Days App//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH'
+  );
+
+  // 1. Latest departure event
+  const ld = latestDep(entry, cd);
+  if (ld) {
+    const ldStr  = formatICSDate(ld);
+    const ldNext = formatICSDate(addDays(ld, 1));
+    push(
+      'BEGIN:VEVENT',
+      'UID:taxdays-lastday-' + cd.c + '-' + ldStr + '@taxdays',
+      'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + ldStr,
+      'DTEND;VALUE=DATE:'   + ldNext,
+      'SUMMARY:\u26a0\ufe0f Last safe day in ' + name,
+      'DESCRIPTION:Tax Days: calculated latest departure to stay under the '
+        + cd.m + '-day threshold in ' + name
+        + '. Re-export from Tax Days after recording new trips.'
+    );
+    [14, 7, 1].forEach(function(d) {
+      push(
+        'BEGIN:VALARM',
+        'TRIGGER:-P' + d + 'D',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:' + (d === 1 ? 'Tomorrow is' : d + ' days until') + ' last safe day in ' + name,
+        'END:VALARM'
+      );
+    });
+    push('END:VEVENT');
+  }
+
+  // 2. Visa expiry event — alarms use enabled visa notification settings
+  if (entry.visaExpiry) {
+    const vdStr  = entry.visaExpiry.replace(/-/g, '');
+    const vdNext = formatICSDate(addDays(mn(entry.visaExpiry), 1));
+    push(
+      'BEGIN:VEVENT',
+      'UID:taxdays-visa-' + cd.c + '-' + vdStr + '@taxdays',
+      'DTSTAMP:' + stamp,
+      'DTSTART;VALUE=DATE:' + vdStr,
+      'DTEND;VALUE=DATE:'   + vdNext,
+      'SUMMARY:\uD83D\uDEAF ' + name + ' visa expires',
+      'DESCRIPTION:Tax Days: your ' + name + ' visa expires today.'
+    );
+    var visaDays = settings.notifications
+      .filter(function(n) { return n.type === 'visa' && n.enabled; })
+      .map(function(n) { return n.value; })
+      .sort(function(a, b) { return b - a; });
+    visaDays.forEach(function(d) {
+      push(
+        'BEGIN:VALARM',
+        'TRIGGER:-P' + d + 'D',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:' + (d === 1 ? 'Tomorrow your' : d + ' days until your') + ' ' + name + ' visa expires',
+        'END:VALARM'
+      );
+    });
+    push('END:VEVENT');
+  }
+
+  // 3. Tax year reset — informational, no alarm
+  var rd     = resetDate(cd);
+  var rdStr  = formatICSDate(rd);
+  var rdNext = formatICSDate(addDays(rd, 1));
+  push(
+    'BEGIN:VEVENT',
+    'UID:taxdays-reset-' + cd.c + '-' + rdStr + '@taxdays',
+    'DTSTAMP:' + stamp,
+    'DTSTART;VALUE=DATE:' + rdStr,
+    'DTEND;VALUE=DATE:'   + rdNext,
+    'SUMMARY:\uD83D\uDD04 ' + name + ' tax year resets',
+    'DESCRIPTION:Tax Days: the ' + name + ' tax year resets today \u2014 your day count returns to 0.',
+    'END:VEVENT'
+  );
+
+  push('END:VCALENDAR');
+  return lines.join('\r\n');
+}
+
+// Download the ICS for one country. On iOS, Safari intercepts .ics downloads
+// and immediately prompts to add the events to Calendar.
+function syncToCalendar(id) {
+  var entry = data.find(function(e) { return e.id === id; });
+  var cd    = entry ? C.find(function(x) { return x.c === entry.code; }) : null;
+  if (!entry || !cd) return;
+
+  var ics  = generateICS(entry, cd);
+  var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  var url  = URL.createObjectURL(blob);
+  var a    = document.createElement('a');
+  a.href     = url;
+  a.download = cd.n.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase() + '-reminders.ics';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function() { URL.revokeObjectURL(url); }, 5000);
+}
+
+// ── Trip history functions ───────────────────────────────────
+
+// Add a manually entered past trip
+function submitManualTrip() {
+  const arrInp = document.getElementById('manualArrival');
+  const depInp = document.getElementById('manualDeparture');
+  const arrival   = arrInp ? arrInp.value : '';
+  const departure = depInp ? depInp.value : '';
+
+  if (!arrival)             { showTripErr('Please enter an arrival date.');   return; }
+  if (!departure)           { showTripErr('Please enter a departure date.'); return; }
+  if (departure < arrival)  { showTripErr('Departure must be on or after the arrival date.'); return; }
+  if (arrival   > todayStr()) { showTripErr("Arrival can\u2019t be in the future."); return; }
+  if (departure > todayStr()) {
+    showTripErr("Departure can\u2019t be in the future. For current stays, use the Mark arrived toggle on the main screen.");
+    return;
+  }
+
+  const entry = data.find(e => e.id === historyCountryId);
+  if (!entry) return;
+
+  entry.trips.push({ a: arrival, d: departure });
+  // Sort stored trips chronologically so indices stay predictable
+  entry.trips.sort((a, b) => a.a.localeCompare(b.a));
+
+  saveData();
+  render();
+  renderTrips();
+
+  if (arrInp) arrInp.value = '';
+  if (depInp) depInp.value = '';
+}
+
+function showTripErr(msg) {
+  const el = document.getElementById('tripFormErr');
+  if (el) { el.textContent = msg; el.style.display = 'block'; }
+}
+
+// Delete a trip by its index in entry.trips
+function deleteTrip(countryId, tripIdx) {
+  const entry = data.find(e => e.id === countryId);
+  if (!entry) return;
+  entry.trips.splice(tripIdx, 1);
+  saveData();
+  render();
+  renderTrips();
+}
+
+// Render the trip history view for historyCountryId
+function renderTrips() {
+  const el    = document.getElementById('tripsBodyEl');
+  const entry = data.find(e => e.id === historyCountryId);
+  if (!el || !entry) return;
+
+  // Build display list sorted most-recent-first, keeping original indices
+  // (entry.trips is stored sorted oldest-first after submitManualTrip,
+  //  so we reverse a copy for display)
+  const displayTrips = entry.trips
+    .map(function(trip, idx) { return { a: trip.a, d: trip.d, orig: idx }; })
+    .reverse(); // most recent first
+
+  let html = '';
+
+  // Trip list
+  html += '<div class="sett-sec-hd">' + (displayTrips.length ? 'All recorded trips' : 'No trips recorded yet') + '</div>';
+
+  if (displayTrips.length) {
+    html += '<div class="trip-list">';
+    html += displayTrips.map(function(trip) {
+      const arrDate = mn(trip.a);
+      const ongoing = !trip.d;
+      const depStr  = ongoing ? 'present' : fmtFull(mn(trip.d));
+      const delH    = "deleteTrip('" + historyCountryId + "'," + trip.orig + ")";
+      return '<div class="trip-row">'
+        + '<div class="trip-dates">' + fmtFull(arrDate) + ' \u2192 ' + depStr
+        + (ongoing ? '<span class="trip-ongoing">\u25cf ongoing</span>' : '')
+        + '</div>'
+        + '<button class="trip-del" onclick="' + delH + '" aria-label="Delete this trip" title="Delete">' + ICO.x + '</button>'
+        + '</div>';
+    }).join('');
+    html += '</div>';
+  } else {
+    html += '<p class="trips-empty">Use the Mark arrived toggle on the main screen for your current stay, or add past date ranges below.</p>';
+  }
+
+  // Add past trip form
+  html += '<div class="sett-sec-hd">Add a past trip</div>';
+  html += '<div class="add-trip-card">'
+    + '<div class="date-pair">'
+    + '<div class="date-field">'
+    + '<div class="date-label">Arrived</div>'
+    + '<input class="vi-inp" type="date" id="manualArrival" max="' + todayStr() + '" aria-label="Arrival date">'
+    + '</div>'
+    + '<div class="date-field">'
+    + '<div class="date-label">Departed</div>'
+    + '<input class="vi-inp" type="date" id="manualDeparture" max="' + todayStr() + '" aria-label="Departure date">'
+    + '</div>'
+    + '</div>'
+    + '<div id="tripFormErr" class="trip-form-err" style="display:none"></div>'
+    + '<div class="form-btn-row">'
+    + '<button class="vi-save" onclick="submitManualTrip()">Add trip</button>'
+    + '</div></div>';
+
+  el.innerHTML = html;
+}
+
+// ── Global year-tabbed history ───────────────────────────────
+
+// Days in a single trip (for history display beside each trip row)
+function tripDays(trip) {
+  const arr = mn(trip.a);
+  const dep = trip.d ? mn(trip.d) : td();
+  return Math.round((dep.getTime() - arr.getTime()) / MS) + 1;
+}
+
+// Unique days spent in a calendar year across given trips (Set-based)
+function calcDaysInYear(trips, year) {
+  const ys = new Date(year, 0, 1);
+  const ye = new Date(year + 1, 0, 1);
+  const t  = td();
+  const daySet = new Set();
+  for (const trip of trips) {
+    const arr = mn(trip.a), dep = trip.d ? mn(trip.d) : t;
+    let cur = new Date(Math.max(arr.getTime(), ys.getTime()));
+    const endTs = Math.min(dep.getTime(), ye.getTime() - MS);
+    while (cur.getTime() <= endTs) {
+      daySet.add(dateKey(cur));
+      cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1);
+    }
+  }
+  return daySet.size;
+}
+
+// All calendar years that appear in any trip, sorted newest first
+function getAllYears() {
+  const set = new Set();
+  data.forEach(e => e.trips.forEach(t => set.add(t.a.substring(0, 4))));
+  if (!set.size) set.add(String(new Date().getFullYear()));
+  return Array.from(set).sort().reverse();
+}
+
+function renderHistory(year) {
+  selectedHistYear = year;
+
+  // Year tabs
+  const tabs = getAllYears();
+  const tabsEl = document.getElementById('yearTabsEl');
+  if (tabsEl) {
+    tabsEl.innerHTML = tabs.map(function(y) {
+      return '<button class="year-tab' + (y === year ? ' active' : '') + '" onclick="renderHistory(\'' + y + '\')">' + y + '</button>';
+    }).join('');
+  }
+
+  const el = document.getElementById('histBodyEl');
+  if (!el) return;
+
+  const yearInt = parseInt(year, 10);
+
+  // Countries that have trips in this year
+  const rows = data.map(function(entry) {
+    const cd = C.find(x => x.c === entry.code);
+    const yearTrips = entry.trips.filter(t => parseInt(t.a.substring(0, 4), 10) === yearInt);
+    return { entry, cd, yearTrips };
+  }).filter(function(r) { return r.cd && r.yearTrips.length > 0; });
+
+  if (!rows.length) {
+    el.innerHTML = '<div class="hist-empty">No trips recorded in ' + year + '.<br>Add past dates from the country cards on the home screen.</div>';
+    return;
+  }
+
+  el.innerHTML = rows.map(function(row) {
+    const { entry, cd, yearTrips } = row;
+    const total = calcDaysInYear(yearTrips, yearInt);
+    const dc  = total >= 182 ? 'var(--red-t)'  : total >= 150 ? 'var(--org-t)'  : 'var(--grn-t)';
+    const dbg = total >= 182 ? 'var(--red-bg)' : total >= 150 ? 'var(--org-bg)' : 'var(--grn-bg)';
+    const editH = "openCountryTrips('" + entry.id + "')";
+
+    const tripRows = yearTrips.map(function(trip) {
+      const days    = tripDays(trip);
+      const ongoing = !trip.d;
+      const dateStr = fmtDate(mn(trip.a)) + ' \u2013 ' + (ongoing ? 'present' : fmtDate(mn(trip.d)));
+      return '<div class="hist-trip-row">'
+        + '<span class="hist-trip-dates">' + dateStr
+        + (ongoing ? ' <span class="trip-ongoing">\u25cf</span>' : '') + '</span>'
+        + '<span class="hist-trip-days">' + days + 'd</span>'
+        + '</div>';
+    }).join('');
+
+    return '<div class="hist-country-card">'
+      + '<div class="hist-country-hd" onclick="' + editH + '">'
+      + '<span class="flag">' + cd.f + '</span>'
+      + '<span class="hist-cname">' + cd.n + '</span>'
+      + '<span class="hist-year-badge" style="color:' + dc + ';background:' + dbg + '">' + total + 'd</span>'
+      + '</div>'
+      + tripRows
+      + '</div>';
+  }).join('');
+}
+
+// ── Navigation ───────────────────────────────────────────────
+function showView(id) {
+  ['vList','vAdd','vSettings','vTrips','vHistory'].forEach(v => document.getElementById(v).classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0, 0);
+}
+
+function showList()     { showView('vList'); }
+function showAdd()      {
+  showView('vAdd');
+  document.getElementById('searchInp').value = '';
+  renderCR('');
+  setTimeout(() => document.getElementById('searchInp').focus(), 150);
+}
+function showSettings() { showView('vSettings'); renderSettings(); }
+
+// Global history — year tabs showing all countries
+function showHistory() {
+  const years = getAllYears();
+  showView('vHistory');
+  renderHistory(years[0]);
+}
+
+// Per-country trip management (from card or history row)
+function openCountryTrips(id) {
+  historyCountryId = id;
+  const entry = data.find(e => e.id === id);
+  const cd    = entry ? C.find(x => x.c === entry.code) : null;
+  const titleEl = document.getElementById('tripsTitle');
+  if (cd && titleEl) titleEl.textContent = cd.f + '\u2002' + cd.n;
+  showView('vTrips');
+  renderTrips();
+}
+
+// ── Event listeners ──────────────────────────────────────────
+document.getElementById('addBtn')    .addEventListener('click', showAdd);
+document.getElementById('histBtn')   .addEventListener('click', showHistory);
+document.getElementById('settBtn')   .addEventListener('click', showSettings);
+document.getElementById('addBackBtn').addEventListener('click', showList);
+document.getElementById('settBackBtn').addEventListener('click', showList);
+document.getElementById('tripsBackBtn').addEventListener('click', showList);
+document.getElementById('histBackBtn').addEventListener('click', showList);
+document.getElementById('searchInp') .addEventListener('input', e => renderCR(e.target.value));
+
+// ── Initialise ───────────────────────────────────────────────
+loadData();
+loadSettings();
+render();
+
+// ── Service worker registration ──────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function() {});
+  });
+}
+</script>
+</body>
+</html>
